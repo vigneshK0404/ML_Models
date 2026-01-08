@@ -1,6 +1,7 @@
 #pragma once
 #include <iostream>
 #include <vector>
+#include <cstdint>
 
 class data
 {
@@ -24,4 +25,4 @@ class data
         void set_enum_label(int);
         int get_enum_label();
 
-}
+};
