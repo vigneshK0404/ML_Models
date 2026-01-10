@@ -33,10 +33,17 @@ void dataHandler::read_feature_data(std::string path)
     {
         inFile.read(reinterpret_cast<char*>(&temp),sizeof(temp));
         header[i] = __builtin_bswap32(temp);
+
+        //std::cout << header[i] << "\n";
     }
     
     size_t vecSize = header[2]*header[3];
     uint8_t fNum;
+
+    //std::cout << inFile.tellg() << "\n";
+
+
+
 
     for(size_t i = 0; i < header[1]; ++i)
     {
@@ -44,22 +51,25 @@ void dataHandler::read_feature_data(std::string path)
         tmpVec.reserve(vecSize);
 
         int count = 0;
-
-        while(inFile.read(reinterpret_cast<char*>(&fNum),sizeof(fNum)) && count < vecSize)
+        while(count < vecSize && inFile.read(reinterpret_cast<char*>(&fNum),sizeof(fNum)))
         {
             tmpVec.push_back(fNum);
             count++;
         }
 
+       //std::cout <<  i << " x " << count << " = " << inFile.tellg() << "\n";
+
         if(count == vecSize){
              fullData.emplace_back(std::make_unique<data>(std::move(tmpVec)));
-             std::cout << "Successful Featuring: " << count << " " << i <<"\n";
-        }
-        else{
+         }else{
+            //std::cout << inFile.tellg() << "\n";
             std::cout << "Not enough Features, Failure: " << count << " " << i <<"\n";
         }
         
-    }    
+    }
+
+    std::cout << "Successful Featuring" << std::endl;
+
 }
 
 
