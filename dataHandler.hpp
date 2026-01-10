@@ -7,10 +7,10 @@
 class dataHandler
 {
     private:
-        std::vector<data*>* fullData;
-        std::vector<data*>* testData;
-        std::vector<data*>* trainingData;
-        std::vector<data*>* validationData;
+        std::vector<data> fullData;
+        std::vector<data> testData;
+        std::vector<data> trainingData;
+        std::vector<data> validationData;
 
         int num_classes;
         int feature_vector_size;
@@ -33,9 +33,9 @@ class dataHandler
         void count_classes();
         uint32_t convert_littleEnd(const unsigned char* bytes); 
 
-        std::vector<data*> getTrainingData();
-        std::vector<data*> getTestData();
-        std::vector<data*> getValData();
+        std::vector<data> getTrainingData();
+        std::vector<data> getTestData();
+        std::vector<data> getValData();
 
 };
 

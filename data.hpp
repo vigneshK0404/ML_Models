@@ -8,7 +8,7 @@ class data
 
     //Contains Data for Singular Image. 
     private:
-        std::vector<uint8_t>* feature_vector;
+        std::vector<uint8_t> feature_vector;
         uint8_t label;
         int enum_label;
 
@@ -17,7 +17,7 @@ class data
         data();
         ~data;
         
-        void set_feature_vector(std::vector<uint8_t>*);
+        void set_feature_vector(std::vector<uint8_t>);
         void pB(uint8_t);
         std::vector<uint8_t>* get_feature_vector();
         int getsize_feature_vector(); 
