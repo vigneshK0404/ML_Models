@@ -13,9 +13,12 @@ class data
         int enum_label;
 
     public:
+
+        data();
+        ~data;
         
         void set_feature_vector(std::vector<uint8_t>*);
-        void append_feature_vector(uint8_t);
+        void pB(uint8_t);
         std::vector<uint8_t>* get_feature_vector();
         int getsize_feature_vector(); 
 

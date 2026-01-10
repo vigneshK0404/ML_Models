@@ -6,7 +6,7 @@ void data::set_feature_vector(std::vector<uint8_t>* v)
     feature_vector = v;
 }
 
-void data::append_feature_vector(uint8_t val)
+void data::pB(uint8_t val)
 {
     feature_vector->push_back(val);
 }
