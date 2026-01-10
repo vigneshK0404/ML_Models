@@ -1,7 +1,11 @@
 #include "data.hpp"
 
+data::data(std::vector<uint8_t>&& v)
+{
+    feature_vector = std::move(v);
+}
 
-void data::set_feature_vector(std::vector<uint8_t> v)
+void data::set_feature_vector(std::vector<uint8_t>&& v)
 {
     feature_vector = std::move(v);
 }
@@ -40,6 +44,4 @@ int data::get_enum_label()
 {
     return enum_label;
 }
-
-
 

@@ -3,14 +3,16 @@
 #include <fstream>
 #include <map>
 #include <unordered_set>
+#include <memory>
+#include <random>
 
 class dataHandler
 {
     private:
-        std::vector<data> fullData;
-        std::vector<data> testData;
-        std::vector<data> trainingData;
-        std::vector<data> validationData;
+        std::vector<std::unique_ptr<data>> fullData;
+        std::vector<data*> testData;
+        std::vector<data*> trainingData;
+        std::vector<data*> validationData;
 
         int num_classes;
         int feature_vector_size;
@@ -27,15 +29,15 @@ class dataHandler
 
         void read_feature_data(std::string path);
         void read_feature_label(std::string path);
-
+        
         void split_data();
 
         void count_classes();
         uint32_t convert_littleEnd(const unsigned char* bytes); 
 
-        std::vector<data> getTrainingData();
-        std::vector<data> getTestData();
-        std::vector<data> getValData();
+        std::vector<data*> getTrainingData();
+        std::vector<data*> getTestData();
+        std::vector<data*> getValData();
 
 };
 

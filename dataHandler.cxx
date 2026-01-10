@@ -1,4 +1,4 @@
-#include "dataHandler.cxx"
+#include "dataHandler.hpp"
 
 // Source - https://stackoverflow.com/a
 // Posted by GManNickG, modified by community. See post 'Timeline' for change history
@@ -6,7 +6,7 @@
 
 bool is_empty(std::ifstream& pFile)
 {
-    return pFIle.tellg() == 0 && pFile.peek() == std::ifstream::traits_type::eof();
+    return pFile.tellg() == 0 && pFile.peek() == std::ifstream::traits_type::eof();
 }
 
 
@@ -17,13 +17,13 @@ dataHandler::~dataHandler(){}
 
 void dataHandler::read_feature_data(std::string path)
 {
-    std::ifstream inputFile(path, std::ios::binary);
+    std::ifstream inFile(path, std::ios::binary);
 
-    bool empty = is_empty(inputFile);    
-    if(!inputFile || empty)
+    bool empty = is_empty(inFile);    
+    if(!inFile || empty)
     {
         std::cerr << "File Not Found or File Empty" << std::endl;
-        return 1;
+        return;
     }
 
     uint32_t header[4];
@@ -45,20 +45,18 @@ void dataHandler::read_feature_data(std::string path)
 
         int count = 0;
 
-        while(inputFile.read(reinterpret_cast<char*>(&fNum),sizeof(fNum)) && count < vecSize)
+        while(inFile.read(reinterpret_cast<char*>(&fNum),sizeof(fNum)) && count < vecSize)
         {
             tmpVec.push_back(fNum);
             count++;
         }
 
         if(count == vecSize){
-             data D;
-             D.set_feature_vector(tmpVec);
-             fullData.emplace_back(D);
-             std::cout << "Successful Featuring" << std::endl;
+             fullData.emplace_back(std::make_unique<data>(std::move(tmpVec)));
+             std::cout << "Successful Featuring: " << count << " " << i <<"\n";
         }
         else{
-            std::cout << "Not enough Features, Failure" << std::endl;
+            std::cout << "Not enough Features, Failure: " << count << " " << i <<"\n";
         }
         
     }    
@@ -68,14 +66,14 @@ void dataHandler::read_feature_data(std::string path)
 
 void dataHandler::read_feature_label(std::string path)
 {
-    std::ifstream inputFile;
-    inputFile.open(path, std::ios::binary);
+    std::ifstream inFile;
+    inFile.open(path, std::ios::binary);
 
-    bool empty = is_empty(inputFile);    
-    if(!inputFile || empty)
+    bool empty = is_empty(inFile);    
+    if(!inFile || empty)
     {
         std::cerr << "File Not Found or File Empty" << std::endl;
-        return 1;
+        return;
     }
 
     uint32_t header[2];
@@ -88,9 +86,10 @@ void dataHandler::read_feature_label(std::string path)
     
     uint8_t lab;
     int count = 0;
-    while(inFile->read(reinterpret_cast<char*>(&lab),sizeof(lab)) && count < header[1])
+    while(inFile.read(reinterpret_cast<char*>(&lab),sizeof(lab)) && count < header[1])
     {
-        fullData.at(i).set_label(lab);
+        fullData.at(count)->set_label(lab);
+        count++;
     }
 
     if(count == header[1]){
@@ -101,18 +100,85 @@ void dataHandler::read_feature_label(std::string path)
     }
 }
 
-void dataHandler::split_data();
+void split_helper(std::unordered_set<size_t>& used_idx, std::vector<data*>& specVec, std::vector<std::unique_ptr<data>>& fullVec, size_t specSize, size_t fullSize )
+{
+    specVec.reserve(specSize);
+    int count = 0;
 
-void dataHandler::count_classes(); 
+    std::mt19937 gen(std::random_device{}());
+    std::uniform_int_distribution<size_t> dist(0, fullSize - 1);
+    
+    while(count < specSize)
+    {
+        size_t rand_idx = dist(gen);
+        if(used_idx.find(rand_idx) == used_idx.end())
+        {
+            specVec.push_back(fullVec[rand_idx].get());
+            used_idx.insert(rand_idx);
+            count++;
+        }
 
-std::vector<data> dataHandler::getTrainingData();
-std::vector<data> dataHandler::getTestData();
-std::vector<data> dataHandler::getValData();
+    }
+    
+}
+
+void dataHandler::split_data()
+{
+    std::unordered_set<size_t> used_idx;
+    size_t fullSize = fullData.size();
+    size_t train_size = trainRatio * fullSize;
+    size_t val_size = validationRatio * fullSize;
+    size_t test_size = testRatio * fullSize;
+
+    split_helper(used_idx,testData,fullData,test_size,fullSize);
+    split_helper(used_idx,trainingData,fullData,train_size,fullSize);
+    split_helper(used_idx,validationData,fullData,val_size,fullSize);
+
+}
+
+void dataHandler::count_classes()
+{
+    int count = 0;
+    for(unsigned i = 0; i < fullData.size(); ++i)
+    {
+        uint8_t tmpLab = fullData.at(i)->get_label();
+        if(class_map.find(tmpLab) == class_map.end())
+        {
+            class_map[tmpLab] = count;
+            fullData.at(i)->set_enum_label(count);
+            count++;
+        }
+    }
+    num_classes = count;
+    std::cout << "Successfully extracted " << num_classes << " unique features\n";
+} 
+
+std::vector<data*> dataHandler::getTrainingData()
+{
+    return trainingData;
+}
+std::vector<data*> dataHandler::getTestData()
+{
+    return testData;
+}
+std::vector<data*> dataHandler::getValData()
+{
+    return validationData;
+}
 
 
 
 int main()
 {
-    dataHandler dH;
-    dH.read_feature_label("");
+
+  dataHandler* dH = new dataHandler();
+  std::string featurePath = "mnist-dataset/train-images.idx3-ubyte-file";
+  std::string labelPath = "mnist-dataset/train-labels.idx1-ubyte-file";
+  dH->read_feature_data(featurePath);
+  dH->read_feature_label(labelPath);
+  dH->split_data();
+  dH->count_classes();
+
+  delete dH;
+  return 0;
 }
