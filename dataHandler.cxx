@@ -144,6 +144,10 @@ void dataHandler::split_data()
     split_helper(used_idx,trainingData,fullData,train_size,fullSize);
     split_helper(used_idx,validationData,fullData,val_size,fullSize);
 
+    std::cout << "Training: " << trainingData.size() << "\n";
+    std::cout << "Testing: " << testData.size() << "\n";
+    std::cout << "Validation: " << validationData.size() << "\n";
+
 }
 
 void dataHandler::count_classes()
@@ -177,7 +181,7 @@ std::vector<data*> dataHandler::getValData()
 }
 
 
-
+/*
 int main()
 {
 
@@ -192,3 +196,4 @@ int main()
   delete dH;
   return 0;
 }
+*/
